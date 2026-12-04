@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: mailmate-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-mailmate}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mailmate_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-mailmate}
+    ports:
+      - "5432:5432"
+    volumes:
+      - mailmate_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-mailmate} -d ${POSTGRES_DB:-mailmate}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  mailmate_pgdata:
